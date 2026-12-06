@@ -1,3 +1,7 @@
+![Tests](https://shields.io)
+![GPU](https://shields.io)
+![PyTorch](https://shields.io)
+
 # paged-k4v4
 
 End-to-end 4-bit KV-Cache inference engine written in OpenAI Triton featuring on-the-fly quantization (`quantize.py`), vLLM-style non-contiguous page tables (`kernel.py`), and Split-K online softmax reduction (`combine.py`).
