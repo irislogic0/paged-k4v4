@@ -16,20 +16,43 @@ def reduce_splits_kernel(
     m = tl.load(Part_M + b * smb + hq * smh + offs_s * sms)
     l = tl.load(Part_L + b * smb + hq * smh + offs_s * sms)
     out = tl.load(Part_Out + b * sob + hq * soh + offs_s[:, None] * sos + offs_d[None, :] * sod)
+
     norm_out = out / tl.maximum(l[:, None], 1e-9)
     m_max = tl.max(m, axis=0)
-    scaled_l = l * tl.exp(m - m_max)
-    weights = scaled_l / tl.maximum(tl.sum(scaled_l, axis=0), 1e-9)
+    # Bezpieczne obliczenie wag unikające -inf - (-inf) = NaN dla pustych sekwencji
+    valid = m_max > -float("inf")
+    scaled_l = tl.where(valid & (m > -float("inf")), l * tl.exp(m - m_max), 0.0)
+    sum_l = tl.maximum(tl.sum(scaled_l, axis=0), 1e-9)
+    weights = tl.where(valid, scaled_l / sum_l, 0.0)
+
     tl.store(Final_Out + b * sfob + hq * sfoh + offs_d * sfod, tl.sum(norm_out * weights[:, None], axis=0))
 
 
-def paged_k4v4_forward(q, Kp, Ksc, Kzr, Vp, Vsc, Vzr, BT, Lens, num_splits=16):
+def _select_optimal_splits(batch_size: int, num_heads: int, max_blocks: int, device: torch.device) -> int:
+    """Dynamicznie dobiera liczbę splitów (potęga 2) aby nasycić SM na H100/A100."""
+    if max_blocks <= 1:
+        return 1
+    num_sms = torch.cuda.get_device_properties(device).multi_processor_count
+    total_programs = batch_size * num_heads
+    target_splits = max(1, min(64, max_blocks, (num_sms * 2) // max(1, total_programs)))
+    # Zaokrąglenie do najbliższej potęgi dwójki dla triton.arange
+    splits = 1 << (target_splits.bit_length() - 1)
+    return max(1, min(splits, 64))
+
+
+def paged_k4v4_forward(q, Kp, Ksc, Kzr, Vp, Vsc, Vzr, BT, Lens, num_splits: int = None):
     B, Hq, D = q.shape
     Hkv, BLK = Kp.shape[1], Kp.shape[2]
+
+    if num_splits is None:
+        max_blocks = BT.shape[1]
+        num_splits = _select_optimal_splits(B, Hq, max_blocks, q.device)
+
     Out = torch.empty((B, Hq, num_splits, D), dtype=torch.float32, device=q.device)
     M = torch.empty((B, Hq, num_splits), dtype=torch.float32, device=q.device)
     L_buf = torch.empty((B, Hq, num_splits), dtype=torch.float32, device=q.device)
     Final_Out = torch.empty((B, Hq, D), dtype=q.dtype, device=q.device)
+
     paged_k4v4_kernel[(B, Hq, num_splits)](
         q, Kp, Ksc, Kzr, Vp, Vsc, Vzr, BT, Lens, Out, M, L_buf,
         1.0 / math.sqrt(D), Hq // Hkv,
