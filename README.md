@@ -2,8 +2,7 @@
 
 End-to-end 4-bit KV-Cache inference engine written in OpenAI Triton featuring on-the-fly quantization (`quantize.py`), vLLM-style non-contiguous page tables (`kernel.py`), and Split-K online softmax reduction (`combine.py`).
 
-<img width="4200" height="1680" alt="paged_k4v4_h100_benchmark (1)" src="https://github.com/user-attachments/assets/a231e169-4d8c-4837-9dd0-b0955df17726" />
-
+<img width="4200" height="1680" alt="paged_k4v4_h100_v21" src="https://github.com/user-attachments/assets/8e92c777-fa20-4b4f-8f96-4f9ff20b2a5d" />
 
 ## Benchmarks & Memory Savings (Verified on NVIDIA H100 80GB HBM3)
 
