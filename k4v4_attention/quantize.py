@@ -47,8 +47,14 @@ def quantize_and_append_kv_kernel(
     v_e = tl.load(base_vin + (offs_g[None, :, None] * 32 + offs_p[None, None, :] * 2) * svid, mask=mask_l[:, None, None], other=0.0).to(tl.float32)
     v_o = tl.load(base_vin + (offs_g[None, :, None] * 32 + offs_p[None, None, :] * 2 + 1) * svid, mask=mask_l[:, None, None], other=0.0).to(tl.float32)
 
-    v_min = tl.minimum(tl.min(v_e, axis=2), tl.min(v_o, axis=2))
-    v_max = tl.maximum(tl.max(v_e, axis=2), tl.max(v_o, axis=2))
+    # Naprawione maskowanie min/max dla wartości V (chroni przed przekłamaniem skali przez wartości 0.0 poza sekwencją)
+    v_e_min = tl.where(mask_l[:, None, None], v_e, 1e9)
+    v_o_min = tl.where(mask_l[:, None, None], v_o, 1e9)
+    v_e_max = tl.where(mask_l[:, None, None], v_e, -1e9)
+    v_o_max = tl.where(mask_l[:, None, None], v_o, -1e9)
+
+    v_min = tl.minimum(tl.min(v_e_min, axis=2), tl.min(v_o_min, axis=2))
+    v_max = tl.maximum(tl.max(v_e_max, axis=2), tl.max(v_o_max, axis=2))
     v_sc = tl.maximum((v_max - v_min) / 15.0, 1e-6)
 
     vq_e = tl.minimum(tl.maximum(tl.floor((v_e - v_min[:, :, None]) / v_sc[:, :, None] + 0.5), 0.0), 15.0).to(tl.uint8)
