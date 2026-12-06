@@ -12,12 +12,15 @@ End-to-end 4-bit KV-Cache inference engine written in OpenAI Triton featuring on
 
 Tested on **NVIDIA H100 80GB HBM3** (`Batch=16`, `GQA 32/8`, `D=128`, `BlockSize=16`):
 
-| Context Len | FP16 KV VRAM | **Paged K4V4 (Ours)** | VRAM Saved | **H100 Latency** | **Est. HBM BW** | Cosine Sim |
+Tested on **NVIDIA H100 80GB HBM3** (`Batch=16`, `GQA 32/8`, `D=128`, `BlockSize=64`, Fused GQA + Tensor Cores):
+
+| Context Len | FP16 KV VRAM | **Paged K4V4 v2.1** | VRAM Saved | PyTorch FP16 SDPA | **H100 Latency** | **Est. HBM BW** |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **4,096** | 256.0 MB | **88.0 MB** | **-65.6%** | **0.490 ms** | **189 GB/s** | 0.9948 |
-| **16,384** | 1,024.0 MB | **352.0 MB** | **-65.6%** | **1.922 ms** | **192 GB/s** | 0.9950 |
-| **32,768** | 2,048.0 MB | **704.0 MB** | **-65.6%** | **3.841 ms** | **192 GB/s** | 0.9949 (est) |
-| **65,536** | 4,096.0 MB | **1,408.0 MB** | **-65.6%** | **7.654 ms** | **193 GB/s** | 0.9949 (est) |
+| **4,096** | 256.0 MB | **76.0 MB** | **-70.3%** | 0.091 ms | **0.129 ms** | **617 GB/s** |
+| **16,384** | 1,024.0 MB | **304.0 MB** | **-70.3%** | 0.349 ms | **0.486 ms** | **656 GB/s** |
+| **32,768** | 2,048.0 MB | **608.0 MB** | **-70.3%** | 0.687 ms | **0.952 ms** | **669 GB/s** |
+| **65,536** | 4,096.0 MB | **1,216.0 MB** | **-70.3%** | 1.371 ms | **1.872 ms** | **681 GB/s** |
+
 
 * **Real Model Activation Check (`Qwen/Qwen2.5-1.5B-Instruct`):** **0.9978 Cosine Similarity** vs FP16 reference on live model KV activations.
 * **32-Layer 64k Context Footprint (`Batch=16`):** Reduced from **128.0 GB** (OOM on single H100) down to **44.0 GB** (fits comfortably on a single H100 80GB).
