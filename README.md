@@ -39,3 +39,15 @@ High-throughput **4-bit Paged KV Cache** with **Fused Triton Center+Radius Block
 |---:|---:|---:|:---:|
 | 3,533 | 10% / 50% / 90% | 15.8 GB | **3/3 PASS** |
 | 7,626 | 10% / 50% / 90% | 16.5 GB | **3/3 PASS** |
+
+
+### 4. Drop-In `vLLM 0.24.0` V1 AttentionBackend (`k4v4_attention/vllm_backend.py`)
+
+Benchmarked directly against `vLLM 0.24.0` native `TritonAttentionImpl` on **NVIDIA H100 80GB HBM3** (`Batch=16, BlockSize=64, Hq=32, Hkv=8, D=128`):
+
+| Context Length | vLLM FP16 KV | vLLM + K4V4 KV | vLLM Native Triton | vLLM + K4V4 v4.0 | Speedup vs vLLM |
+|---:|---:|---:|---:|---:|---:|
+| 16,384 | 1,024 MB | **336 MB** | 0.741 ms | **0.329 ms** | **2.25x** |
+| 32,768 | 2,048 MB | **672 MB** | 1.464 ms | **0.413 ms** | **3.54x** |
+| 65,536 | 4,096 MB | **1,344 MB** | 2.886 ms | **0.582 ms** | **4.96x** |
+| 131,072 | 8,192 MB | **2,688 MB** | 5.768 ms | **0.905 ms** | **6.37x** |
