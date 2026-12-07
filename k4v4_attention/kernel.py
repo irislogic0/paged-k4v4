@@ -15,7 +15,7 @@ def paged_k4v4_gqa_kernel(
 	Q, Kp, Ksc, Kzr, Vp, Vsc, Vzr, BT, Lens, Out, M, L,
 	sm_scale,
 	sqb, sqh, sqd, skp, skh, skl, skd, sksp, sksh, sksd,
-	svp, svh, svl, svd, svsp, svsh, svsg,
+	svp, svh, svl, svd, svsp, svsh, svsl, svsg,
 	sbtb, sbtl, sob, soh, sos, sod, smb, smh, sms,
 	G: tl.constexpr, D: tl.constexpr, BLK: tl.constexpr, SPLITS: tl.constexpr,
 ):
@@ -53,10 +53,11 @@ def paged_k4v4_gqa_kernel(
 		pp = tl.load(BT + b * sbtb + bi * sbtl)
 		ml = (bi * BLK + ol) < clen
 
-		ksce = tl.load(Ksc + pp * sksp + hkv * sksh + (od2 * 2) * sksd).to(tl.float16)
-		kzre = tl.load(Kzr + pp * sksp + hkv * sksh + (od2 * 2) * sksd).to(tl.float16)
-		ksco = tl.load(Ksc + pp * sksp + hkv * sksh + (od2 * 2 + 1) * sksd).to(tl.float16)
-		kzro = tl.load(Kzr + pp * sksp + hkv * sksh + (od2 * 2 + 1) * sksd).to(tl.float16)
+		# Ciągłe odczyty 128 elementów + rozdzielenie parzyste/nieparzyste w rejestrach
+		ksc_128 = tl.load(Ksc + pp * sksp + hkv * sksh + od * sksd).to(tl.float16)
+		kzr_128 = tl.load(Kzr + pp * sksp + hkv * sksh + od * sksd).to(tl.float16)
+		ksce, ksco = tl.split(tl.reshape(ksc_128, [D // 2, 2]))
+		kzre, kzro = tl.split(tl.reshape(kzr_128, [D // 2, 2]))
 
 		kb = tl.load(Kp + pp * skp + hkv * skh + ol[:, None] * skl + od2[None, :] * skd, mask=ml[:, None], other=0)
 		ke = (kb & 0x0F).to(tl.float16) * ksce[None, :] + kzre[None, :]
@@ -71,13 +72,12 @@ def paged_k4v4_gqa_kernel(
 		li = li * al + tl.sum(p, axis=1)
 		mi = mn
 
-		# 1D Per-Page Odczyt Vsc/Vzr (zero 2D metada overhead!)
 		vb = tl.load(Vp + pp * svp + hkv * svh + ol[:, None] * svl + od2[None, :] * svd, mask=ml[:, None], other=0)
-		vsc = tl.load(Vsc + pp * svsp + hkv * svsh + gidx * svsg).to(tl.float16)
-		vzr = tl.load(Vzr + pp * svsp + hkv * svsh + gidx * svsg).to(tl.float16)
+		vsc = tl.load(Vsc + pp * svsp + hkv * svsh + ol[:, None] * svsl + gidx[None, :] * svsg, mask=ml[:, None], other=0.0).to(tl.float16)
+		vzr = tl.load(Vzr + pp * svsp + hkv * svsh + ol[:, None] * svsl + gidx[None, :] * svsg, mask=ml[:, None], other=0.0).to(tl.float16)
 
-		ve = (vb & 0x0F).to(tl.float16) * vsc[None, :] + vzr[None, :]
-		vo = ((vb >> 4) & 0x0F).to(tl.float16) * vsc[None, :] + vzr[None, :]
+		ve = (vb & 0x0F).to(tl.float16) * vsc + vzr
+		vo = ((vb >> 4) & 0x0F).to(tl.float16) * vsc + vzr
 
 		p_f16 = p.to(tl.float16)
 		acc_e = acc_e * al[:, None] + tl.dot(p_f16, ve)

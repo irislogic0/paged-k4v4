@@ -18,8 +18,8 @@ def test_end_to_end_paged_k4v4(seq_lens, BLK, Hq, Hkv):
     Ksc = torch.zeros((total_pages, Hkv, D), dtype=torch.float16, device="cuda")
     Kzr = torch.zeros((total_pages, Hkv, D), dtype=torch.float16, device="cuda")
     Vp = torch.zeros((total_pages, Hkv, BLK, D // 2), dtype=torch.uint8, device="cuda")
-    Vsc = torch.zeros((total_pages, Hkv, BLK, D // 32), dtype=torch.float16, device="cuda")
-    Vzr = torch.zeros((total_pages, Hkv, BLK, D // 32), dtype=torch.float16, device="cuda")
+    Vsc = torch.zeros((total_pages, Hkv, D // 32), dtype=torch.float16, device="cuda")
+    Vzr = torch.zeros((total_pages, Hkv, D // 32), dtype=torch.float16, device="cuda")
     BT = torch.randperm(total_pages, dtype=torch.int32, device="cuda")[: B * max_blks].view(B, max_blks)
 
     quantize_and_append_kv_kernel[(B, Hkv, max_blks)](
@@ -29,7 +29,7 @@ def test_end_to_end_paged_k4v4(seq_lens, BLK, Hq, Hkv):
         Kp.stride(0), Kp.stride(1), Kp.stride(2), Kp.stride(3),
         Ksc.stride(0), Ksc.stride(1), Ksc.stride(2),
         Vp.stride(0), Vp.stride(1), Vp.stride(2), Vp.stride(3),
-        Vsc.stride(0), Vsc.stride(1), Vsc.stride(2), Vsc.stride(3),
+        Vsc.stride(0), Vsc.stride(1), Vsc.stride(2),
         BT.stride(0), BT.stride(1), D=D, BLK=BLK,
     )
 

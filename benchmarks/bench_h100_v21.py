@@ -42,7 +42,7 @@ def benchmark_h100():
             Kp.stride(0), Kp.stride(1), Kp.stride(2), Kp.stride(3),
             Ksc.stride(0), Ksc.stride(1), Ksc.stride(2),
             Vp.stride(0), Vp.stride(1), Vp.stride(2), Vp.stride(3),
-            Vsc.stride(0), Vsc.stride(1), Vsc.stride(2), Vsc.stride(3),
+            Vsc.stride(0), Vsc.stride(1), Vsc.stride(2),
             BT.stride(0), BT.stride(1), D=D, BLK=BLK
         )
 
