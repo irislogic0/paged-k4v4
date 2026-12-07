@@ -1,5 +1,5 @@
 # Paged-K4V4 Attention
-
+![H100 Benchmark](paged_k4v4_h100_chart%20(1).png)
 High-throughput, memory-efficient **4-bit Paged KV Cache** with **Orthogonal Hadamard Rotation**, **Attention Sinks**, and **GQA-Fused Triton Kernels** for long-context LLM inference.
 
 ## Key Highlights
