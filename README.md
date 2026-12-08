@@ -1,3 +1,5 @@
+> **Author & Consulting:** Built by **irislogic0** — GPU Kernel & LLM Inference Engineer (Triton / CUDA / vLLM / Hopper). Available for senior B2B systems engineering & inference optimization contracts.
+
 # Paged-K4V4 Attention (v4.1 — Fused Block-Sparse + 4-bit Paged KV Cache + vLLM V1 Backend)
 
 <img width="4350" height="1740" alt="paged_k4v4_v4_1_h100_chart" src="https://github.com/user-attachments/assets/534011b2-6d4d-4d72-908a-89ade5a757f4" />
@@ -60,15 +62,20 @@ Benchmarked directly against `vLLM 0.24.0` native `TritonAttentionImpl` on **NVI
 
 ---
 
-## Quickstart & Reproduction
+## Installation & Quickstart
 
 ```bash
+git clone https://github.com
+cd paged-k4v4
+pip install -e ".[vllm,dev]"
+
 # 1. Benchmark Fused Block-Sparse vs PyTorch FP16 SDPA + 65k Needle Recall
-python3 bench_fused_sparse_h100.py
+python3 benchmarks/bench_fused_sparse_h100.py
 
 # 2. Benchmark vLLM 0.24.0 V1 AttentionBackend vs Native vLLM TritonAttentionImpl
-python3 bench_vllm_backend_h100.py
+python3 benchmarks/bench_vllm_backend_h100.py
 
 # 3. Run End-to-End Qwen2.5-7B-Instruct Needle-in-a-Haystack Verification
-python3 test_niah.py
+python3 tests/test_niah.py
 ```
+
