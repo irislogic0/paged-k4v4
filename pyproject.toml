@@ -40,3 +40,7 @@ dev = [
 
 [tool.setuptools.packages.find]
 include = ["k4v4_attention*"]
+
+[project.entry-points."vllm.general_plugins"]
+paged_k4v4 = "k4v4_attention:register_vllm_plugin"
+
