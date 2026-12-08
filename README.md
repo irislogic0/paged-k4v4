@@ -75,7 +75,7 @@ python3 benchmarks/bench_fused_sparse_h100.py
 # 2. Benchmark vLLM 0.24.0 V1 AttentionBackend vs Native vLLM TritonAttentionImpl
 python3 benchmarks/bench_vllm_backend_h100.py
 
-# 3. Run End-to-End Qwen2.5-7B-Instruct Needle-in-a-Haystack Verification
-python3 tests/test_niah.py
+# 3. Run End-to-End Correctness & Needle-in-a-Haystack Verification
+python3 tests/test_correctness.py
 ```
 
