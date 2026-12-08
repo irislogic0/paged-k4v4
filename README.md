@@ -59,7 +59,6 @@ On NVIDIA T4 (`B=8, Hq=32, Hkv=8, D=128, seq_len=4096`), the CUDA C++ kernel ach
 
 ---
 
-Contact: `irislogic0` — GPU Kernel & LLM Inference Engineering (Triton / CUDA / vLLM B2B consulting).
 
 ## End-to-End Quality Evaluation (Multi-Key Needle-in-a-Haystack)
 
