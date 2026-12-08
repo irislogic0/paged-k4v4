@@ -1,8 +1,8 @@
-<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/315536f8-1532-4d82-a45f-8e5362d4ee2d" /># Paged-K4V4: 4-Bit Paged KV-Cache & Dynamic Block-Sparse GQA Attention
+ /># Paged-K4V4: 4-Bit Paged KV-Cache & Dynamic Block-Sparse GQA Attention
 
 High-performance OpenAI Triton & CUDA C++ attention engine for long-context LLM decoding, integrating **asymmetric 4-bit Paged KV-Cache quantization** (KIVI-style per-channel keys + per-token group-32 values) with **dynamic Block-Sparse page pruning** and a zero-config **vLLM V1 AttentionBackend plugin**.
 
-![Paged-K4V4 H100 Benchmark](paged_k4v4_v4_h100_chart.png)
+<img width="1749" height="1019" alt="pareto_latency_vs_recall" src="https://github.com/user-attachments/assets/bf43ec4d-98f8-4c92-b0e1-5141b39f3be6" />
 
 ## Key Architectural Features
 
