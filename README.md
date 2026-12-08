@@ -60,3 +60,15 @@ On NVIDIA T4 (`B=8, Hq=32, Hkv=8, D=128, seq_len=4096`), the CUDA C++ kernel ach
 ---
 
 Contact: `irislogic0` — GPU Kernel & LLM Inference Engineering (Triton / CUDA / vLLM B2B consulting).
+
+## End-to-End Quality Evaluation (Multi-Key Needle-in-a-Haystack)
+
+Evaluated on **Qwen2.5-1.5B-Instruct** using a **4-key Multi-Key NIAH** benchmark (4 hidden 8-char UUID passkeys):
+
+| Attention Backend | KV Precision | Active Pages | Multi-Key NIAH Recall | Notes |
+| :--- | :---: | :---: | :---: | :--- |
+| **PyTorch SDPA (Baseline)** | FP16 | 100% | **4/4 (100%)** | Full-precision reference |
+| **Paged-K4V4 (Dense)** | INT4 | 100% | **4/4 (100%)** | Preserves accuracy despite RoPE outliers (`max |K| > 317`) |
+| **Paged-K4V4 (Block-Sparse, no sink)** | INT4 | 40% | 0/4 (0%) | Pruning page 0 collapses softmax denominator |
+| **Paged-K4V4 (Block-Sparse + Sink)** | INT4 | 40% | **4/4 (100%)** | Always-keep page 0 (Attention Sink) + local window |
+| **Paged-K4V4 (Block-Sparse + Sink)** | INT4 | **20%** | **4/4 (100%)** | **80% page pruning with zero recall loss** |
