@@ -257,14 +257,6 @@ class PagedK4V4VLLMImpl(TritonAttentionImpl):
                     q_3d, Kp, Ksc, Kzr, Vp, Vsc, Vzr, Kmean, Krad, BT, Lens,
                     keep_ratio=self.keep_ratio,
 )
-else:
-res = paged_k4v4_forward(q_3d, Kp, Ksc, Kzr, Vp, Vsc, Vzr, BT, Lens)
-out_flat = res.reshape(query.shape[0], self.num_heads * self.head_size)
-if output is not None:
-output.copy_(out_flat)
-return output
-return out_flat
-return super().forward(
-layer, query, key, value, kv_cache, attn_metadata,
-output=output, output_scale=output_scale, output_block_scale=output_block_scale,
-)
+            else:
+                out_flat = paged_k4v4_forward(q_2d, self._kp, self._ksc, self._kzr, self._vp, self._vsc, self._vzr, block_table, seq_lens)
+            return out_flat

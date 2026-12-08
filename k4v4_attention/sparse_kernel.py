@@ -121,6 +121,9 @@ def select_top_pages_fused(
         Hq=Hq, Hkv=Hkv, G=G, D=D, BLOCK_P=BLOCK_P,
     )
 
+    page_scores[:, 0] = float('inf')
+    last_pages = torch.clamp((Lens // block_size) - 1, min=0, max=max_pages - 1)
+    page_scores.scatter_(1, last_pages.unsqueeze(1), float('inf'))
     _, top_idx = torch.topk(page_scores, k=target_pages, dim=1, sorted=False)
     top_idx_sorted, _ = torch.sort(top_idx, dim=1)
     sparse_bt = torch.gather(BT, 1, top_idx_sorted).contiguous()
