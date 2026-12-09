@@ -4,6 +4,9 @@ High-performance **OpenAI Triton** & **CUDA C++** attention engine for long-cont
 
 <img width="1749" height="1019" alt="pareto_latency_vs_recall" src="https://github.com/user-attachments/assets/bf43ec4d-98f8-4c92-b0e1-5141b39f3be6" />
 
+### Cross-Architecture Scaling (L4, A100, H100, B200)
+![Cross-Architecture GPU Scaling](paged_k4v4_real_gpus.png)
+
 ## Key Architectural Features
 
 * **Asymmetric K4V4 Paged Quantization (`quantize.py`):** Keys are quantized per-page/per-channel (4-bit) to absorb RoPE outlier channels, while values are quantized per-token/group-32 (4-bit). Two 4-bit integers are bit-packed per `uint8` byte, cutting KV-Cache VRAM footprint by **~70%**.
