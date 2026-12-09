@@ -1,3 +1,9 @@
+try:
+    from vllm.v1.attention.backends.triton_attn import TritonAttentionImpl, TritonAttentionMetadata
+except ImportError:
+    print("[SKIP] vLLM is not installed. Run `pip install vllm` to execute this benchmark.")
+    raise SystemExit(0)
+
 import dataclasses
 import time
 import torch
