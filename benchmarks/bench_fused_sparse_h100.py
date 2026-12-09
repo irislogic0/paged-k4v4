@@ -35,7 +35,7 @@ for L in seq_lens:
     Vzr = torch.zeros((num_pages, Hkv, BLK, D // 32), dtype=torch.float16, device="cuda")
 
     quantize_and_append_kv_kernel[(B, Hkv, L // BLK)](
-        k, v, Kp, Ksc, Kzr, Vp, Vsc, Vzr, BT, Lens,
+        k, v, Kp, Ksc, Kzr, Vp, Vsc, Vzr, BT, Lens, Kmean, Krad,
         k.stride(0), k.stride(1), k.stride(2), k.stride(3),
         v.stride(0), v.stride(1), v.stride(2), v.stride(3),
         Kp.stride(0), Kp.stride(1), Kp.stride(2), Kp.stride(3),
@@ -106,7 +106,7 @@ Vsc = torch.zeros((num_pages, Hkv, BLK, D // 32), dtype=torch.float16, device="c
 Vzr = torch.zeros((num_pages, Hkv, BLK, D // 32), dtype=torch.float16, device="cuda")
 
 quantize_and_append_kv_kernel[(B, Hkv, L_test // BLK)](
-    k, v, Kp, Ksc, Kzr, Vp, Vsc, Vzr, BT, Lens,
+    k, v, Kp, Ksc, Kzr, Vp, Vsc, Vzr, BT, Lens, Kmean, Krad,
     k.stride(0), k.stride(1), k.stride(2), k.stride(3),
     v.stride(0), v.stride(1), v.stride(2), v.stride(3),
     Kp.stride(0), Kp.stride(1), Kp.stride(2), Kp.stride(3),
