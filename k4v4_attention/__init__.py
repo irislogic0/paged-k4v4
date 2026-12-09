@@ -1,4 +1,3 @@
-!git pull
 import importlib, k4v4_attention
 importlib.reload(k4v4_attention)
 
