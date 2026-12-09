@@ -71,3 +71,12 @@ Evaluated on **Qwen2.5-1.5B-Instruct** using a **4-key Multi-Key NIAH** benchmar
 | **Paged-K4V4 (Block-Sparse, no sink)** | INT4 | 40% | 0/4 (0%) | Pruning page 0 collapses softmax denominator |
 | **Paged-K4V4 (Block-Sparse + Sink)** | INT4 | 40% | **4/4 (100%)** | Always-keep page 0 (Attention Sink) + local window |
 | **Paged-K4V4 (Block-Sparse + Sink)** | INT4 | **20%** | **4/4 (100%)** | **80% page pruning with zero recall loss** |
+
+---
+
+## 🤖 Autonomous Triton Self-Healing Agent (`self_heal.py`)
+
+This repository includes an AST-aware self-healing agent (`self_heal.py`) supporting **Bring-Your-Own-Key (BYOK)** across Google Gemini, OpenAI, Anthropic Claude, NVIDIA NIM, and Groq:
+* Indexes exact `@triton.jit` kernel signatures via Python `ast` to prevent argument-mismatch errors during refactoring.
+* Enforces CUDA-Graph-Safe invariants by blocking host-device `.item()` / `.cpu()` calls in core kernel paths.
+
