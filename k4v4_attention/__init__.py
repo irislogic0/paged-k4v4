@@ -17,3 +17,9 @@ def register_vllm_plugin():
 
 from .hf_cache import K4V4DynamicCache
 from .hf_attention import register_paged_k4v4, k4v4_sdpa_attention_forward
+
+try:
+    register_paged_k4v4()
+except Exception:
+    pass
+
