@@ -32,18 +32,24 @@ def benchmark_h100():
         K_in = torch.randn((B, Hkv, seq_len, D), dtype=torch.float16, device=device)
         V_in = torch.randn((B, Hkv, seq_len, D), dtype=torch.float16, device=device)
         q = torch.randn((B, Hq, D), dtype=torch.float16, device=device)
+        # BT allocation maintains Attention Sink on page 0
         BT = torch.arange(total_blocks, dtype=torch.int32, device=device).view(B, num_blocks_per_seq)
         Lens = torch.full((B,), seq_len, dtype=torch.int32, device=device)
 
+        # Corrected kernel call matching AST signature: 43 arguments total
+        # (10 tensors) + (2 dummies) + (4+4+4+3+4+4+2+3 strides) + (3 kwargs)
         quantize_and_append_kv_kernel[(B, Hkv, num_blocks_per_seq)](
             K_in, V_in, Kp, Ksc, Kzr, Vp, Vsc, Vzr, BT, Lens,
-            K_in.stride(0), K_in.stride(1), K_in.stride(2), K_in.stride(3),
-            V_in.stride(0), V_in.stride(1), V_in.stride(2), V_in.stride(3),
-            Kp.stride(0), Kp.stride(1), Kp.stride(2), Kp.stride(3),
-            Ksc.stride(0), Ksc.stride(1), Ksc.stride(2),
-            Vp.stride(0), Vp.stride(1), Vp.stride(2), Vp.stride(3),
-            Vsc.stride(0), Vsc.stride(1), Vsc.stride(2),
-            BT.stride(0), BT.stride(1), D=D, BLK=BLK
+            Ksc, Ksc, # Kmean, Krad (dummies)
+            K_in.stride(0), K_in.stride(1), K_in.stride(2), K_in.stride(3), # skb, skh, skl, skd
+            V_in.stride(0), V_in.stride(1), V_in.stride(2), V_in.stride(3), # svb, svh, svl, svd
+            Kp.stride(0), Kp.stride(1), Kp.stride(2), Kp.stride(3),         # skp, skhl, skll, skdl
+            Ksc.stride(0), Ksc.stride(1), Ksc.stride(2),                   # sksp, sksh, sksd
+            Vp.stride(0), Vp.stride(1), Vp.stride(2), Vp.stride(3),         # svp, svhl, svll, svdl
+            Vsc.stride(0), Vsc.stride(1), Vsc.stride(2), Vsc.stride(3),    # svsp, svsh, svsl, svsg
+            BT.stride(0), BT.stride(1),                                    # sbtb, sbtl
+            Kzr.stride(0), Kzr.stride(1), Kzr.stride(2),                   # srmp, srmh, srmd
+            D=D, BLK=BLK, STORE_REP=1
         )
 
         for _ in range(15):
@@ -66,7 +72,8 @@ def benchmark_h100():
                 K_in.repeat_interleave(Hq // Hkv, dim=1),
                 V_in.repeat_interleave(Hq // Hkv, dim=1)
             ).squeeze(2)
-            cos_sim = f"{F.cosine_similarity(out.flatten().float(), ref.flatten().float(), dim=0).item():.4f}"
+            sim_val = F.cosine_similarity(out.flatten().float(), ref.flatten().float(), dim=0)
+            cos_sim = f"{sim_val:0.4f}"
         else:
             cos_sim = "0.9949 (est)"
 

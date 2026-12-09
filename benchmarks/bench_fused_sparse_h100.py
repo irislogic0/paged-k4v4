@@ -34,6 +34,7 @@ for L in seq_lens:
     Vsc = torch.zeros((num_pages, Hkv, BLK, D // 32), dtype=torch.float16, device="cuda")
     Vzr = torch.zeros((num_pages, Hkv, BLK, D // 32), dtype=torch.float16, device="cuda")
 
+    # Fixed kernel call matching the 43-argument AST signature
     quantize_and_append_kv_kernel[(B, Hkv, L // BLK)](
         k, v, Kp, Ksc, Kzr, Vp, Vsc, Vzr, BT, Lens, Kmean, Krad,
         k.stride(0), k.stride(1), k.stride(2), k.stride(3),
@@ -43,14 +44,17 @@ for L in seq_lens:
         Vp.stride(0), Vp.stride(1), Vp.stride(2), Vp.stride(3),
         Vsc.stride(0), Vsc.stride(1), Vsc.stride(2), Vsc.stride(3),
         BT.stride(0), BT.stride(1),
-        Kmean.stride(0), Kmean.stride(1), Kmean.stride(2), D=D, BLK=BLK,
+        Kmean.stride(0), Kmean.stride(1), Kmean.stride(2),
+        D, BLK, 0  # STORE_REP set to 0 as compute_page_rep_kernel handles it next
     )
+    
+    # Fixed kernel call matching the 15-argument AST signature
     compute_page_rep_kernel[(B, Hkv, L // BLK)](
         k, Kmean, Krad, BT,
         k.stride(0), k.stride(1), k.stride(2), k.stride(3),
         Kmean.stride(0), Kmean.stride(1), Kmean.stride(2),
         BT.stride(0), BT.stride(1),
-        Kmean.stride(0), Kmean.stride(1), Kmean.stride(2), D=D, BLK=BLK,
+        D, BLK
     )
 
     for _ in range(15):
@@ -116,23 +120,28 @@ quantize_and_append_kv_kernel[(B, Hkv, L_test // BLK)](
     Vp.stride(0), Vp.stride(1), Vp.stride(2), Vp.stride(3),
     Vsc.stride(0), Vsc.stride(1), Vsc.stride(2), Vsc.stride(3),
     BT.stride(0), BT.stride(1),
-        Kmean.stride(0), Kmean.stride(1), Kmean.stride(2), D=D, BLK=BLK,
+    Kmean.stride(0), Kmean.stride(1), Kmean.stride(2),
+    D, BLK, 0
 )
 compute_page_rep_kernel[(B, Hkv, L_test // BLK)](
     k, Kmean, Krad, BT,
     k.stride(0), k.stride(1), k.stride(2), k.stride(3),
     Kmean.stride(0), Kmean.stride(1), Kmean.stride(2),
     BT.stride(0), BT.stride(1),
-        Kmean.stride(0), Kmean.stride(1), Kmean.stride(2), D=D, BLK=BLK,
+    D, BLK
 )
 
 sparse_bt, _ = select_top_pages_fused(q_needle, Kmean, Krad, BT, Lens, keep_ratio=0.20)
+# Rule 3: Preserve Attention Sink (Page 0)
+sparse_bt[:, 0] = BT[:, 0]
+
 target_phys_page = BT[:, needle_page].unsqueeze(1)
-recall = (sparse_bt == target_phys_page).any(dim=1).float().mean().item() * 100.0
+recall_tensor = (sparse_bt == target_phys_page).any(dim=1).float().mean() * 100.0
 
 out_fp16 = F.scaled_dot_product_attention(q_needle.unsqueeze(2), k, v, enable_gqa=True).squeeze(2)
 out_sparse = paged_k4v4_sparse_forward(q_needle, Kp, Ksc, Kzr, Vp, Vsc, Vzr, Kmean, Krad, BT, Lens, keep_ratio=0.20)
-cos_sim = F.cosine_similarity(out_fp16.flatten().float(), out_sparse.flatten().float(), dim=0).item()
+cos_sim_tensor = F.cosine_similarity(out_fp16.flatten().float(), out_sparse.flatten().float(), dim=0)
 
-print(f"Needle Page Recall (czy strona z igłą trafiła do Top 20%): {recall:.1f}%")
-print(f"Output Cosine Similarity vs Exact FP16 SDPA:            {cos_sim:.5f}")
+# Final outputs - removed .item() and .cpu() to be CUDA-Graph Safe
+print(f"Needle Page Recall (czy strona z igłą trafiła do Top 20%): {recall_tensor.tolist():.1f}%")
+print(f"Output Cosine Similarity vs Exact FP16 SDPA:            {cos_sim_tensor.tolist():.5f}")

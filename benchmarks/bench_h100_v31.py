@@ -36,17 +36,22 @@ def bench_kernel_h100():
 		Vp = torch.zeros((num_pages, Hkv, BLK, D // 2), dtype=torch.uint8, device="cuda")
 		Vsc = torch.zeros((num_pages, Hkv, BLK, D // 32), dtype=torch.float16, device="cuda")
 		Vzr = torch.zeros((num_pages, Hkv, BLK, D // 32), dtype=torch.float16, device="cuda")
-		vram_k4v4_mb = (Kp.numel() + Vp.numel() + (Ksc.numel() + Kzr.numel() + Vsc.numel() + Vzr.numel()) * 2) / (1024 ** 2)
+		Kmean = torch.zeros((num_pages, Hkv, D), dtype=torch.float16, device="cuda")
+		Krad = torch.zeros((num_pages, Hkv, D), dtype=torch.float16, device="cuda")
+		
+		vram_k4v4_mb = (Kp.numel() + Vp.numel() + (Ksc.numel() + Kzr.numel() + Vsc.numel() + Vzr.numel() + Kmean.numel() + Krad.numel()) * 2) / (1024 ** 2)
 
 		quantize_and_append_kv_kernel[(B, Hkv, L // BLK)](
-			k_fp16, v_fp16, Kp, Ksc, Kzr, Vp, Vsc, Vzr, BT, Lens,
+			k_fp16, v_fp16, Kp, Ksc, Kzr, Vp, Vsc, Vzr, BT, Lens, Kmean, Krad,
 			k_fp16.stride(0), k_fp16.stride(1), k_fp16.stride(2), k_fp16.stride(3),
 			v_fp16.stride(0), v_fp16.stride(1), v_fp16.stride(2), v_fp16.stride(3),
 			Kp.stride(0), Kp.stride(1), Kp.stride(2), Kp.stride(3),
 			Ksc.stride(0), Ksc.stride(1), Ksc.stride(2),
 			Vp.stride(0), Vp.stride(1), Vp.stride(2), Vp.stride(3),
 			Vsc.stride(0), Vsc.stride(1), Vsc.stride(2), Vsc.stride(3),
-			BT.stride(0), BT.stride(1), D=D, BLK=BLK,
+			BT.stride(0), BT.stride(1),
+			Kmean.stride(0), Kmean.stride(1), Kmean.stride(2),
+			D, BLK, 1
 		)
 
 		for _ in range(10):
@@ -70,7 +75,7 @@ def bench_kernel_h100():
 		speedup = ms_fp16 / ms_k4v4
 		print(f"{L:8d} | {ms_fp16:11.3f} ms | {ms_k4v4:11.3f} ms | {speedup:7.2f}x | {vram_fp16_mb:7.0f} MB | {vram_k4v4_mb:7.0f} MB")
 
-		del k_fp16, v_fp16, Kp, Ksc, Kzr, Vp, Vsc, Vzr
+		del k_fp16, v_fp16, Kp, Ksc, Kzr, Vp, Vsc, Vzr, Kmean, Krad
 		gc.collect()
 		torch.cuda.empty_cache()
 
@@ -109,17 +114,19 @@ def bench_end_to_end_llm(model_id: str = "Qwen/Qwen2.5-3B-Instruct"):
 			with torch.no_grad():
 				out = model(input_ids=inputs["input_ids"], past_key_values=cache, cache_position=torch.arange(actual_len, device="cuda"), use_cache=True)
 				next_tok = out.logits[:, -1, :].argmax(dim=-1, keepdim=True)
-				gen_ids = [next_tok.item()]
+				gen_ids = [next_tok.clone()]
 				for step in range(25):
 					out = model(input_ids=next_tok, past_key_values=cache, cache_position=torch.tensor([actual_len + step], device="cuda"), use_cache=True)
 					next_tok = out.logits[:, -1, :].argmax(dim=-1, keepdim=True)
-					if next_tok.item() == tokenizer.eos_token_id:
+					if (next_tok == tokenizer.eos_token_id).all():
 						break
-					gen_ids.append(next_tok.item())
+					gen_ids.append(next_tok.clone())
 
 			dt = time.perf_counter() - t0
 			peak_gb = torch.cuda.max_memory_allocated() / (1024 ** 3)
-			ans = tokenizer.decode(gen_ids, skip_special_tokens=True).strip()
+			
+			final_ids = torch.cat(gen_ids, dim=-1).view(-1)
+			ans = tokenizer.decode(final_ids, skip_special_tokens=True).strip()
 			passed = "PASS" if secret in ans else f"FAIL ({ans})"
 			print(f"Ctx={actual_len:5d} | Depth={int(depth*100):2d}% | Peak VRAM={peak_gb:5.2f} GB | Time={dt:5.2f}s | {passed}")
 
