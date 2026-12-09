@@ -137,7 +137,7 @@ def paged_k4v4_sparse_forward(
     min_pages: int = 8,
     num_splits: int = None,
 ):
-    sparse_bt, sparse_lens, _ = select_top_pages_fused(
+    sparse_bt, sparse_lens = select_top_pages_fused(
         q, Kmean, Krad, BT, Lens, keep_ratio=keep_ratio, min_pages=min_pages
     )
     return paged_k4v4_forward(
