@@ -252,11 +252,16 @@ class PagedK4V4VLLMImpl(TritonAttentionImpl):
             )
 
             q_3d = query.view(-1, self.num_heads, self.head_size)
+            q_2d = query.view(-1, self.num_heads * self.head_size)
             if use_sparse:
                 res = paged_k4v4_sparse_forward(
                     q_3d, Kp, Ksc, Kzr, Vp, Vsc, Vzr, Kmean, Krad, BT, Lens,
                     keep_ratio=self.keep_ratio,
-)
+                )
+                out_flat = res.reshape(-1, self.num_heads * self.head_size)
             else:
-                out_flat = paged_k4v4_forward(q_2d, self._kp, self._ksc, self._kzr, self._vp, self._vsc, self._vzr, block_table, seq_lens)
+                out_flat = paged_k4v4_forward(q_2d, Kp, Ksc, Kzr, Vp, Vsc, Vzr, BT, Lens)
+            if output is not None:
+                output.copy_(out_flat)
+                return output
             return out_flat
