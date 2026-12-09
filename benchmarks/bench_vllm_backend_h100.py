@@ -1,13 +1,11 @@
-try:
-    from vllm.v1.attention.backends.triton_attn import TritonAttentionImpl, TritonAttentionMetadata
-except ImportError:
-    print("[SKIP] vLLM is not installed. Run `pip install vllm` to execute this benchmark.")
-    raise SystemExit(0)
-
 import dataclasses
 import time
 import torch
-from vllm.v1.attention.backends.triton_attn import TritonAttentionImpl, TritonAttentionMetadata
+try:
+    from vllm.v1.attention.backends.triton_attn import TritonAttentionImpl, TritonAttentionMetadata
+except ImportError:
+    print('[SKIP] vLLM not installed. Run `pip install vllm`.')
+    raise SystemExit(0)
 from k4v4_attention import quantize_and_append_kv_kernel
 from k4v4_attention.sparse_kernel import compute_page_rep_kernel
 from k4v4_attention.vllm_backend import PagedK4V4VLLMBackend, PagedK4V4VLLMImpl
@@ -83,14 +81,14 @@ for L in (16384, 32768, 65536, 131072):
     Vzr = torch.zeros((num_blocks, Hkv, BLK, D // 32), dtype=torch.float16, device="cuda")
 
     quantize_and_append_kv_kernel[(B, Hkv, L // BLK)](
-        k_src, v_src, Kp, Ksc, Kzr, Vp, Vsc, Vzr, BT, Lens,
+        k_src, v_src, Kp, Ksc, Kzr, Vp, Vsc, Vzr, BT, Lens, Kmean, Krad,
         k_src.stride(0), k_src.stride(1), k_src.stride(2), k_src.stride(3),
         v_src.stride(0), v_src.stride(1), v_src.stride(2), v_src.stride(3),
         Kp.stride(0), Kp.stride(1), Kp.stride(2), Kp.stride(3),
         Ksc.stride(0), Ksc.stride(1), Ksc.stride(2),
         Vp.stride(0), Vp.stride(1), Vp.stride(2), Vp.stride(3),
         Vsc.stride(0), Vsc.stride(1), Vsc.stride(2), Vsc.stride(3),
-        BT.stride(0), BT.stride(1), D=D, BLK=BLK,
+        BT.stride(0), BT.stride(1), Krad.stride(0), Krad.stride(1), Krad.stride(2), D=D, BLK=BLK, STORE_REP=True,
     )
     compute_page_rep_kernel[(B, Hkv, L // BLK)](
         k_src, Kmean, Krad, BT,
