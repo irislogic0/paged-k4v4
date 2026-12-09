@@ -1,3 +1,7 @@
+!git pull
+import importlib, k4v4_attention
+importlib.reload(k4v4_attention)
+
 from .kernel import paged_k4v4_gqa_kernel
 from .quantize import quantize_and_append_kv_kernel
 from .combine import paged_k4v4_forward
