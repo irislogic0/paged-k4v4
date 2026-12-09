@@ -1,3 +1,5 @@
+_ACTIVE_K4V4_CACHE = None
+
 import math
 import torch
 from transformers.cache_utils import Cache
@@ -83,11 +85,12 @@ class K4V4DynamicCache(Cache):
         k_in = k_chunk.to(torch.float16).contiguous()
         v_in = v_chunk.to(torch.float16).contiguous()
 
+        dummy_rep = torch.empty((1, 1, 1), dtype=torch.float16, device=k_chunk.device)
         quantize_and_append_kv_kernel[(B, Hkv, num_new_pages)](
             k_in, v_in,
             self.Kp[layer_idx], self.Ksc[layer_idx], self.Kzr[layer_idx],
             self.Vp[layer_idx], self.Vsc[layer_idx], self.Vzr[layer_idx],
-            bt_slice, new_lens,
+            bt_slice, new_lens, dummy_rep, dummy_rep,
             k_in.stride(0), k_in.stride(1), k_in.stride(2), k_in.stride(3),
             v_in.stride(0), v_in.stride(1), v_in.stride(2), v_in.stride(3),
             self.Kp[layer_idx].stride(0), self.Kp[layer_idx].stride(1), self.Kp[layer_idx].stride(2), self.Kp[layer_idx].stride(3),
@@ -95,7 +98,8 @@ class K4V4DynamicCache(Cache):
             self.Vp[layer_idx].stride(0), self.Vp[layer_idx].stride(1), self.Vp[layer_idx].stride(2), self.Vp[layer_idx].stride(3),
             self.Vsc[layer_idx].stride(0), self.Vsc[layer_idx].stride(1), self.Vsc[layer_idx].stride(2), self.Vsc[layer_idx].stride(3),
             bt_slice.stride(0), bt_slice.stride(1),
-            D=D, BLK=self.block_size,
+            0, 0, 0,
+            D=D, BLK=self.block_size, STORE_REP=False,
         )
         self.seq_lens[layer_idx].copy_(new_lens)
 
@@ -119,6 +123,8 @@ class K4V4DynamicCache(Cache):
         self.outlier_scores[layer_idx] = top_vals
 
     def update(self, key_states: torch.Tensor, value_states: torch.Tensor, layer_idx: int, cache_kwargs=None, **kwargs):
+        global _ACTIVE_K4V4_CACHE
+        _ACTIVE_K4V4_CACHE = self
         B, Hkv, T_new, D = key_states.shape
         self._ensure_layer(layer_idx, B, Hkv, D, key_states.device, key_states.dtype)
 
@@ -168,7 +174,7 @@ class K4V4DynamicCache(Cache):
                 self.res_k[layer_idx] = k_buf
                 self.res_v[layer_idx] = v_buf
 
-        return self.get_layer_tensors(layer_idx)
+        return key_states, value_states
 
     def get_layer_tensors(self, layer_idx: int):
         fp16_k_parts = [t for t in (self.sink_k[layer_idx], self.outlier_k[layer_idx], self.res_k[layer_idx]) if t is not None]
@@ -181,6 +187,34 @@ class K4V4DynamicCache(Cache):
             self.block_tables[layer_idx], self.seq_lens[layer_idx],
             fp16_k, fp16_v,
         )
+
+
+    def rotate_q(self, q: torch.Tensor) -> torch.Tensor:
+        if not self.use_hadamard:
+            return q
+        H_mat = get_hadamard_matrix(q.shape[-1], q.device, q.dtype)
+        return torch.matmul(q, H_mat)
+
+    def unrotate_out(self, out: torch.Tensor) -> torch.Tensor:
+        if not self.use_hadamard:
+            return out
+        H_mat = get_hadamard_matrix(out.shape[-1], out.device, out.dtype)
+        return torch.matmul(out, H_mat.t())
+
+
+    @property
+    def layers_state(self):
+        states = []
+        for i in range(len(self.Kp)):
+            sink_len = self.sink_k[i].shape[2] if self.sink_k[i] is not None else 0
+            q_toks = int(self.seq_lens[i].max().item()) if self.seq_lens[i] is not None else 0
+            res_len = self.res_k[i].shape[2] if self.res_k[i] is not None else 0
+            states.append({
+                "sink_len": sink_len,
+                "quantized_tokens": q_toks,
+                "res_len": res_len,
+            })
+        return states
 
     def get_seq_length(self, layer_idx: int = 0) -> int:
         if len(self.seq_lens) <= layer_idx:

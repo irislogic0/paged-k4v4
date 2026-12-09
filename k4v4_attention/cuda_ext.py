@@ -205,7 +205,9 @@ def get_cuda_ext():
             cpp_sources=_CPP_SRC,
             cuda_sources=_CUDA_SRC,
             functions=["paged_k4v4_cuda_forward_op"],
-            extra_cuda_cflags=["-O3", "--use_fast_math"],
+            extra_cflags=["-O3", "-std=c++20"],
+            extra_cuda_cflags=["-O3", "-std=c++20", "--use_fast_math"],
+            verbose=False,
         )
     return _EXT
 

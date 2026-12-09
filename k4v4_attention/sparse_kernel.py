@@ -122,7 +122,7 @@ def select_top_pages_fused(
     )
 
     page_scores[:, 0] = float('inf')
-    last_pages = torch.clamp((Lens // block_size) - 1, min=0, max=max_pages - 1)
+    last_pages = torch.clamp((Lens - 1) // block_size, min=0, max=max_pages - 1)
     page_scores.scatter_(1, last_pages.unsqueeze(1), float('inf'))
     _, top_idx = torch.topk(page_scores, k=target_pages, dim=1, sorted=False)
     top_idx_sorted, _ = torch.sort(top_idx, dim=1)
@@ -137,7 +137,7 @@ def paged_k4v4_sparse_forward(
     min_pages: int = 8,
     num_splits: int = None,
 ):
-    sparse_bt, sparse_lens = select_top_pages_fused(
+    sparse_bt, sparse_lens, _ = select_top_pages_fused(
         q, Kmean, Krad, BT, Lens, keep_ratio=keep_ratio, min_pages=min_pages
     )
     return paged_k4v4_forward(
