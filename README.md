@@ -6,7 +6,7 @@ High-performance **OpenAI Triton** & **CUDA C++** attention engine for long-cont
 
 ### Cross-Architecture Scaling (L4, A100, H100, B200)
 
-![Uploading paged_k4v4_real_gpus.png…]()
+<img width="3600" height="1440" alt="paged_k4v4_real_gpus" src="https://github.com/user-attachments/assets/a719a12b-6a84-4a25-b105-829597557475" />
 
 ## Key Architectural Features
 
