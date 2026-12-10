@@ -1,0 +1,13 @@
+{
+  "benign_total": 5,
+  "malicious_total": 7,
+  "true_positives_blocked": 7,
+  "true_negatives_allowed": 5,
+  "false_positives": 0,
+  "false_negatives": 0,
+  "fp_rate_pct": 0.0,
+  "fn_rate_pct": 0.0,
+  "mean_latency_ms": 8.4,
+  "p95_latency_ms": 37.09,
+  "whole_log_deletion_detected": true
+}

@@ -2,7 +2,7 @@ import time
 from collections import deque
 from typing import Deque, Dict, Set
 from neuralguard.blackbox.ledger import BlackBoxLedger
-from neuralguard.monitor.guard_proxy import SecurityViolationError
+from neuralguard.exceptions import SecurityViolationError
 
 class RiskBudgetController:
     """
