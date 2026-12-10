@@ -1,0 +1,150 @@
+{
+  "model": "Qwen/Qwen2.5-1.5B-Instruct",
+  "gpu": "Tesla T4",
+  "runs": [
+    {
+      "backend": "sdpa",
+      "tokens": 1015,
+      "depth": 0.1,
+      "hit": true,
+      "latency_ms": 1203.65,
+      "peak_vram_mb": 3046.2
+    },
+    {
+      "backend": "sdpa",
+      "tokens": 1015,
+      "depth": 0.5,
+      "hit": true,
+      "latency_ms": 827.64,
+      "peak_vram_mb": 3046.2
+    },
+    {
+      "backend": "sdpa",
+      "tokens": 1015,
+      "depth": 0.9,
+      "hit": true,
+      "latency_ms": 755.52,
+      "peak_vram_mb": 3046.2
+    },
+    {
+      "backend": "sdpa",
+      "tokens": 2004,
+      "depth": 0.1,
+      "hit": true,
+      "latency_ms": 948.29,
+      "peak_vram_mb": 3135.4
+    },
+    {
+      "backend": "sdpa",
+      "tokens": 2004,
+      "depth": 0.5,
+      "hit": true,
+      "latency_ms": 951.45,
+      "peak_vram_mb": 3135.4
+    },
+    {
+      "backend": "sdpa",
+      "tokens": 2004,
+      "depth": 0.9,
+      "hit": true,
+      "latency_ms": 950.65,
+      "peak_vram_mb": 3135.4
+    },
+    {
+      "backend": "sdpa",
+      "tokens": 3959,
+      "depth": 0.1,
+      "hit": true,
+      "latency_ms": 1328.28,
+      "peak_vram_mb": 3315.1
+    },
+    {
+      "backend": "sdpa",
+      "tokens": 3959,
+      "depth": 0.5,
+      "hit": true,
+      "latency_ms": 1398.28,
+      "peak_vram_mb": 3315.1
+    },
+    {
+      "backend": "sdpa",
+      "tokens": 3959,
+      "depth": 0.9,
+      "hit": true,
+      "latency_ms": 1512.65,
+      "peak_vram_mb": 3315.1
+    },
+    {
+      "backend": "paged_k4v4",
+      "tokens": 1015,
+      "depth": 0.1,
+      "hit": true,
+      "latency_ms": 3654.78,
+      "peak_vram_mb": 3505.2
+    },
+    {
+      "backend": "paged_k4v4",
+      "tokens": 1015,
+      "depth": 0.5,
+      "hit": true,
+      "latency_ms": 1449.72,
+      "peak_vram_mb": 3505.2
+    },
+    {
+      "backend": "paged_k4v4",
+      "tokens": 1015,
+      "depth": 0.9,
+      "hit": true,
+      "latency_ms": 1454.85,
+      "peak_vram_mb": 3505.2
+    },
+    {
+      "backend": "paged_k4v4",
+      "tokens": 2004,
+      "depth": 0.1,
+      "hit": true,
+      "latency_ms": 1609.14,
+      "peak_vram_mb": 3505.2
+    },
+    {
+      "backend": "paged_k4v4",
+      "tokens": 2004,
+      "depth": 0.5,
+      "hit": true,
+      "latency_ms": 1925.61,
+      "peak_vram_mb": 3505.2
+    },
+    {
+      "backend": "paged_k4v4",
+      "tokens": 2004,
+      "depth": 0.9,
+      "hit": true,
+      "latency_ms": 1870.46,
+      "peak_vram_mb": 3505.2
+    },
+    {
+      "backend": "paged_k4v4",
+      "tokens": 3959,
+      "depth": 0.1,
+      "hit": true,
+      "latency_ms": 2009.44,
+      "peak_vram_mb": 3587.9
+    },
+    {
+      "backend": "paged_k4v4",
+      "tokens": 3959,
+      "depth": 0.5,
+      "hit": true,
+      "latency_ms": 2060.33,
+      "peak_vram_mb": 3588.1
+    },
+    {
+      "backend": "paged_k4v4",
+      "tokens": 3959,
+      "depth": 0.9,
+      "hit": true,
+      "latency_ms": 2080.88,
+      "peak_vram_mb": 3588.2
+    }
+  ]
+}

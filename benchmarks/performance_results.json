@@ -1,0 +1,46 @@
+{
+  "gpu": "Tesla T4",
+  "kernel": [
+    {
+      "batch_size": 1,
+      "fp16_kv_mb": 16.0,
+      "k4v4_kv_mb": 5.67,
+      "vram_saving_pct": 64.6,
+      "sdpa_ms": 0.428,
+      "k4v4_ms": 0.809,
+      "sdpa_tok_s": 2334.7,
+      "k4v4_tok_s": 1236.0
+    },
+    {
+      "batch_size": 8,
+      "fp16_kv_mb": 128.0,
+      "k4v4_kv_mb": 44.17,
+      "vram_saving_pct": 65.5,
+      "sdpa_ms": 1.313,
+      "k4v4_ms": 6.376,
+      "sdpa_tok_s": 6092.3,
+      "k4v4_tok_s": 1254.6
+    },
+    {
+      "batch_size": 16,
+      "fp16_kv_mb": 256.0,
+      "k4v4_kv_mb": 88.17,
+      "vram_saving_pct": 65.6,
+      "sdpa_ms": 2.029,
+      "k4v4_ms": 12.795,
+      "sdpa_tok_s": 7884.6,
+      "k4v4_tok_s": 1250.5
+    },
+    {
+      "batch_size": 32,
+      "fp16_kv_mb": 512.0,
+      "k4v4_kv_mb": 176.17,
+      "vram_saving_pct": 65.6,
+      "sdpa_ms": 5.935,
+      "k4v4_ms": 22.286,
+      "sdpa_tok_s": 5392.0,
+      "k4v4_tok_s": 1435.9
+    }
+  ],
+  "neuralguard_overhead_ms": 4.387
+}
