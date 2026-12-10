@@ -1,0 +1,25 @@
+{
+  "gpu": "Tesla T4",
+  "results": [
+    {
+      "engine": "SDPA (FP16)",
+      "ttft_ms": 226.26,
+      "decode_mean_ms": 3.43,
+      "p95_latency_ms": 3.55,
+      "p99_latency_ms": 3.59,
+      "throughput_tok_s": 4664.7,
+      "peak_vram_mb": 1280.1,
+      "cost_per_1m_tokens_usd": 0.0208
+    },
+    {
+      "engine": "Paged-K4V4 (INT4)",
+      "ttft_ms": 2236.4,
+      "decode_mean_ms": 7.44,
+      "p95_latency_ms": 7.7,
+      "p99_latency_ms": 7.74,
+      "throughput_tok_s": 2151.6,
+      "kv_cache_vram_mb": 88.2,
+      "cost_per_1m_tokens_usd": 0.0452
+    }
+  ]
+}
