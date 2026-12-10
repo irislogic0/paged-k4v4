@@ -1,0 +1,51 @@
+version: "3.9"
+
+services:
+  # 1. Niezależny serwer decyzyjny Open Policy Agent (OPA)
+  opa-guard:
+    image: openpolicyagent/opa:latest
+    container_name: neuralguard-opa
+    ports:
+      - "8181:8181"
+    volumes:
+      - ../policies:/policies:ro
+    command:
+      - "run"
+      - "--server"
+      - "--addr=:8181"
+      - "/policies"
+    networks:
+      - neuralguard-net
+
+  # 2. Monitoring i obserwowalność agentów (Langfuse)
+  langfuse:
+    image: langfuse/langfuse:latest
+    container_name: neuralguard-langfuse
+    ports:
+      - "3000:3000"
+    environment:
+      - NEXTAUTH_SECRET=neuralguard-local-secret
+      - SALT=neuralguard-salt
+    networks:
+      - neuralguard-net
+
+  # 3. Odizolowane środowisko uruchomieniowe agenta (system bezpieczeństwa w trybie Read-Only)
+  isolated-agent:
+    build:
+      context: ../..
+      dockerfile: neuralguard/isolation/Dockerfile
+    container_name: neuralguard-agent-sandbox
+    depends_on:
+      - opa-guard
+    volumes:
+      - ../../neuralguard:/app/neuralguard:ro
+      - agent-workspace:/workspace
+    networks:
+      - neuralguard-net
+
+networks:
+  neuralguard-net:
+    driver: bridge
+
+volumes:
+  agent-workspace:
