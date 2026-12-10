@@ -1,0 +1,27 @@
+{
+  "gpu": "Tesla T4",
+  "hourly_rate_usd": 0.35,
+  "results": [
+    {
+      "format": "FP16 (SDPA)",
+      "kv_mb": 256.0,
+      "latency_ms": 4.03,
+      "tok_s": 3965.6,
+      "cost_per_1m_usd": 0.0245
+    },
+    {
+      "format": "BF16 (SDPA)",
+      "kv_mb": 256.0,
+      "latency_ms": 38.06,
+      "tok_s": 420.3,
+      "cost_per_1m_usd": 0.2313
+    },
+    {
+      "format": "Paged-K4V4 INT4",
+      "kv_mb": 88.17,
+      "latency_ms": 7.36,
+      "tok_s": 2172.6,
+      "cost_per_1m_usd": 0.0447
+    }
+  ]
+}
