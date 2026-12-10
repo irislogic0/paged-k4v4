@@ -1,0 +1,23 @@
+{
+  "gpu": "Tesla T4",
+  "results": [
+    {
+      "batch": 1,
+      "sdpa_tok_s": 1202.5,
+      "flash_attn_tok_s": null,
+      "k4v4_tok_s": 1059.0
+    },
+    {
+      "batch": 16,
+      "sdpa_tok_s": 2953.4,
+      "flash_attn_tok_s": null,
+      "k4v4_tok_s": 1109.6
+    },
+    {
+      "batch": 32,
+      "sdpa_tok_s": 2814.9,
+      "flash_attn_tok_s": null,
+      "k4v4_tok_s": 1256.7
+    }
+  ]
+}
