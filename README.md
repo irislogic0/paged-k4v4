@@ -1,4 +1,4 @@
-<img width="1920" height="1080" alt="image" src="https://github.com/user-attachments/assets/ec7fcef4-e919-47f6-a8d4-58830b99b9ef" /># 🛡️ NeuralGuard v2.0 & Paged-K4V4 — Zero-Trust AI Agent Security & 4-Bit GPU KV-Cache
+# 🛡️ NeuralGuard v2.0 & Paged-K4V4 — Zero-Trust AI Agent Security & 4-Bit GPU KV-Cache
 
 **NeuralGuard** is a production-ready runtime security gateway for autonomous AI agents (MCP, LangGraph, CrewAI, custom tools), paired with **Paged-K4V4** 4-bit KV-Cache compression (`-65.6%` GPU VRAM footprint with `100%` Needle-in-a-Haystack retrieval accuracy).
 
