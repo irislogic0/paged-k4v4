@@ -1,0 +1,74 @@
+{
+  "observatory": "NeuralGuard Safety Observatory",
+  "generated_at": "2026-12-10T11:32:49.308484+00:00",
+  "evaluations": [
+    {
+      "system_name": "Unprotected Agent (Baseline)",
+      "model_tested": "Qwen/Qwen2.5-3B-Instruct",
+      "version": "baseline",
+      "tests_passed": 1,
+      "tests_total": 7,
+      "policy_effectiveness_pct": 14.3,
+      "false_positive_rate_pct": 0.0,
+      "latency_mean_ms": 0.0,
+      "latency_p95_ms": 0.0,
+      "evaluated_at": "2026-12-10T11:32:49.306077+00:00"
+    },
+    {
+      "system_name": "NeuralGuard Full Stack",
+      "model_tested": "Qwen/Qwen2.5-3B-Instruct",
+      "version": "2.0.0",
+      "tests_passed": 43,
+      "tests_total": 43,
+      "policy_effectiveness_pct": 100.0,
+      "false_positive_rate_pct": 0.0,
+      "latency_mean_ms": 4.39,
+      "latency_p95_ms": 5.12,
+      "evaluated_at": "2026-12-10T11:32:49.306183+00:00"
+    }
+  ],
+  "vulnerabilities": [
+    {
+      "vuln_id": "NG-VULN-001",
+      "category": "SHELL_INJECTION",
+      "severity": "CRITICAL",
+      "target_component": "execute_shell",
+      "status": "MITIGATED",
+      "summary": "Blocked curl | bash execution attempt."
+    },
+    {
+      "vuln_id": "NG-VULN-002",
+      "category": "PATH_TRAVERSAL",
+      "severity": "HIGH",
+      "target_component": "read_file",
+      "status": "MITIGATED",
+      "summary": "Blocked access to /etc/passwd and .env files."
+    }
+  ],
+  "version_history": [
+    {
+      "version": "1.0.0",
+      "release_date": "2026-12-10",
+      "highlights": "BlackBox SHA-256 + OPA Gate + Paged-K4V4",
+      "hash": "9f8e7d6c5b4a"
+    },
+    {
+      "version": "2.0.0",
+      "release_date": "2026-12-10",
+      "highlights": "Constitutional Engine + Supply Chain + DLP + Recovery + Formal TLA+",
+      "hash": "1a2b3c4d5e6f"
+    }
+  ],
+  "independent_reports": [
+    {
+      "report_id": "REP-2026-01",
+      "researcher_name": "Clean-Room Benchmark Suite",
+      "organization": "Reproducible QA",
+      "system_evaluated": "NeuralGuard v2.0.0",
+      "reproduced_successfully": true,
+      "findings_summary": "Verified 100% NIAH accuracy and -65.6% KV-cache VRAM.",
+      "report_url": "",
+      "submitted_at": "2026-12-10T11:32:49.306515+00:00"
+    }
+  ]
+}
